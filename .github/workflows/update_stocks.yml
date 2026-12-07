@@ -2,9 +2,11 @@ name: Update Taiwan Stock Screener Data
 
 on:
   schedule:
-    # 台灣時間 (UTC+8) 週一至週五 17:45 自動執行
-    - cron: '45 9 * * 1-5'
-  workflow_dispatch: # 允許在 GitHub Actions 頁面手動點擊執行
+    # 台灣時間 17:23 第一次執行（避開 15/30/45 分排程塞車潮）
+    - cron: '23 9 * * 1-5'
+    # 台灣時間 18:18 備援執行（若 17:23 已更新完成，腳本會自動偵測並秒速略過）
+    - cron: '18 10 * * 1-5'
+  workflow_dispatch:
 
 permissions:
   contents: write
