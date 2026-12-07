@@ -470,14 +470,11 @@ def main():
 
     force_update = os.environ.get("FORCE_UPDATE") == "1"
     if os.path.exists(STOCKS_JSON) and not force_update:
-        if latest_date != today_tw:
-            print(f"[防呆觸發] 今日 ({today_tw}) 無交易，維持最新交易日 ({latest_date}) 資料不覆蓋。")
-            sys.exit(0)
         try:
             with open(STOCKS_JSON, "r", encoding="utf-8") as f:
                 existing = json.load(f)
-            if existing.get("updated_date") == latest_date:
-                print(f"[防呆觸發] {latest_date} 資料已是最新，無需重複更新。")
+            if existing.get("updated_date", "") >= latest_date:
+                print(f"[防呆觸發] 目前資料 ({existing.get('updated_date')}) 已是最新交易日 ({latest_date})，無需重複覆蓋。")
                 sys.exit(0)
         except Exception:
             pass
