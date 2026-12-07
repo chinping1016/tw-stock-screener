@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>台股個股自動選股系統</title>
+  <title>台股全市場自動選股系統</title>
   <style>
     :root {
       --bg: #0f172a;
@@ -15,9 +15,9 @@
       --primary: #3b82f6;
       --primary-hover: #2563eb;
       --up: #ef4444;
-      --up-bg: rgba(239, 68, 68, 0.15);
+      --up-bg: rgba(239, 68, 68, 0.16);
       --down: #10b981;
-      --down-bg: rgba(16, 185, 129, 0.15);
+      --down-bg: rgba(16, 185, 129, 0.16);
       --gold: #f59e0b;
     }
 
@@ -117,14 +117,16 @@
       display: flex;
       justify-content: space-between;
       align-items: center;
+      gap: 6px;
     }
     .preset-count {
-      font-size: 0.78rem;
+      font-size: 0.76rem;
       padding: 2px 8px;
       border-radius: 999px;
       background: var(--surface-2);
-      color: var(--text-muted);
+      color: #cbd5e1;
       font-weight: 600;
+      white-space: nowrap;
     }
     .preset-desc {
       font-size: 0.8rem;
@@ -154,6 +156,7 @@
       margin: 0;
       font-size: 1rem;
       display: flex;
+      flex-wrap: wrap;
       align-items: center;
       gap: 8px;
     }
@@ -335,14 +338,16 @@
 
     .tag {
       display: inline-block;
-      padding: 2px 6px;
+      padding: 2px 7px;
       border-radius: 5px;
       font-size: 0.74rem;
       font-weight: 600;
     }
     .tag-mkt { background: rgba(148, 163, 184, 0.16); color: #cbd5e1; }
-    .tag-buy { background: var(--up-bg); color: #fca5a5; }
-    .tag-sell { background: var(--down-bg); color: #6ee7b7; }
+    .tag-buy { background: var(--up-bg); color: #fca5a5; border: 1px solid rgba(239, 68, 68, 0.35); }
+    .tag-sell { background: var(--down-bg); color: #6ee7b7; border: 1px solid rgba(16, 185, 129, 0.35); }
+    .tag-5d-buy { background: rgba(245, 158, 11, 0.16); color: #fcd34d; }
+    .tag-5d-sell { background: rgba(59, 130, 246, 0.16); color: #93c5fd; }
     .tag-ema-bull { background: rgba(239, 68, 68, 0.18); color: #fca5a5; }
     .tag-ema-bear { background: rgba(16, 185, 129, 0.18); color: #6ee7b7; }
 
@@ -382,12 +387,12 @@
   <div class="container">
     <header>
       <div class="title-group">
-        <h1>台股全市場純個股自動選股系統</h1>
-        <p>上市＋上櫃個股｜每日 17:45 自動更新，遇假日自動保留週五資料</p>
+        <h1>台股全市場個股自動選股系統</h1>
+        <p>上市＋上櫃純個股｜每日自動更新，遇假日自動保留週五資料</p>
       </div>
       <div class="meta-badges">
         <div class="badge">資料基準日：<strong id="metaDate">讀取中...</strong></div>
-        <div class="badge">個股總數：<strong id="metaTotal">-</strong> 檔</div>
+        <div class="badge">純個股總數：<strong id="metaTotal">-</strong> 檔</div>
         <div class="badge">近 5 日統計：<strong id="meta5Dates">-</strong></div>
       </div>
     </header>
@@ -397,20 +402,20 @@
       <button class="preset-card active" id="preset-allBuy" onclick="applyPreset('allBuy')">
         <div>
           <div class="preset-title">
-            <span>1. 今日三大法人同買股</span>
+            <span>1. 三大法人同買股</span>
             <span class="preset-count" id="cnt-allBuy">-</span>
           </div>
-          <div class="preset-desc">當日外資、投信、自營商同步買超。</div>
+          <div class="preset-desc">最上方優先顯示<strong>當日</strong>三法人同買，其次依序顯示<strong>近 5 日內曾同買</strong>之個股。</div>
         </div>
       </button>
 
       <button class="preset-card" id="preset-allSell" onclick="applyPreset('allSell')">
         <div>
           <div class="preset-title">
-            <span>2. 今日三大法人同賣股</span>
+            <span>2. 三大法人同賣股</span>
             <span class="preset-count" id="cnt-allSell">-</span>
           </div>
-          <div class="preset-desc">當日外資、投信、自營商同步賣超。</div>
+          <div class="preset-desc">最上方優先顯示<strong>當日</strong>三法人同賣，其次依序顯示<strong>近 5 日內曾同賣</strong>之個股。</div>
         </div>
       </button>
 
@@ -420,7 +425,7 @@
             <span>3. 多頭趨勢精選</span>
             <span class="preset-count" id="cnt-bull">-</span>
           </div>
-          <div class="preset-desc">  </div>
+          <div class="preset-desc">    </div>
         </div>
       </button>
 
@@ -430,7 +435,7 @@
             <span>4. 空頭趨勢精選</span>
             <span class="preset-count" id="cnt-bear">-</span>
           </div>
-          <div class="preset-desc">  </div>
+          <div class="preset-desc">    </div>
         </div>
       </button>
     </section>
@@ -440,7 +445,7 @@
       <div class="filter-header">
         <h2>
           <span>自訂條件篩選器</span>
-          <span class="mode-pill" id="activeModeLabel">目前套用：1. 今日三大法人同買股</span>
+          <span class="mode-pill" id="activeModeLabel">目前套用：1. 三大法人同買股（當日優先＋5日內）</span>
         </h2>
         <div class="filter-actions">
           <button class="btn btn-save" onclick="saveCustomSlot(1)">存為自訂1</button>
@@ -457,7 +462,7 @@
           <div class="filter-group-title">一、 均線與趨勢結構 (EMA)</div>
           <div class="group-grid">
             <div class="field full">
-              <label>收盤價與均線位置</label>
+              <label>收盤價與 EMA 50 / 120 / 240 位置</label>
               <select id="fEmaPos" onchange="onCustomFilterChange()">
                 <option value="any">不限均線位置</option>
                 <option value="above_all">收盤價 &gt; EMA 50 且 120 且 240（多頭站穩）</option>
@@ -520,11 +525,13 @@
           <div class="filter-group-title">三、 三大法人籌碼篩選</div>
           <div class="group-grid">
             <div class="field full">
-              <label>今日三大法人同步買賣超</label>
-              <select id="fInstSync" onchange="onCustomFilterChange()">
+              <label>三大法人同步買賣超範圍</label>
+              <select id="fInstSync" onchange="onInstSyncDropdownChange()">
                 <option value="any">不限是否同步</option>
-                <option value="today_buy">今日三大法人同步買超（外資/投信/自營皆買）</option>
-                <option value="today_sell">今日三大法人同步賣超（外資/投信/自營皆賣）</option>
+                <option value="today_or_5d_buy">當日同買優先 ＋ 5日內曾同買（預設同買排序）</option>
+                <option value="today_or_5d_sell">當日同賣優先 ＋ 5日內曾同賣（預設同賣排序）</option>
+                <option value="today_buy">僅限今日三大法人同步買超（外資/投信/自營皆買）</option>
+                <option value="today_sell">僅限今日三大法人同步賣超（外資/投信/自營皆賣）</option>
               </select>
             </div>
             <div class="field">
@@ -596,7 +603,7 @@
         <button class="btn btn-primary" onclick="exportCSV()">匯出篩選結果 (CSV)</button>
       </div>
       <div class="result-stats">
-        符合條件共 <strong id="filteredCount">0</strong> 檔純個股（點擊欄位標題可排序）
+        符合條件共 <strong id="filteredCount">0</strong> 檔純個股（點擊欄位標題可切換排序）
       </div>
     </div>
 
@@ -616,7 +623,7 @@
             <th onclick="sortBy('t')">投信(張) <span class="sort-icon" id="sort-t"></span></th>
             <th onclick="sortBy('d')">自營(張) <span class="sort-icon" id="sort-d"></span></th>
             <th onclick="sortBy('inst')">法人合計 <span class="sort-icon" id="sort-inst"></span></th>
-            <th onclick="sortBy('b5')">5日同買/賣 <span class="sort-icon" id="sort-b5"></span></th>
+            <th onclick="sortBy('b5')">同步籌碼狀態 <span class="sort-icon" id="sort-b5"></span></th>
             <th onclick="sortBy('e50')">均線狀態 <span class="sort-icon" id="sort-e50"></span></th>
             <th onclick="sortBy('dif')">MACD (DIF/OSC) <span class="sort-icon" id="sort-dif"></span></th>
             <th onclick="sortBy('k')">KD (K/D) <span class="sort-icon" id="sort-k"></span></th>
@@ -637,7 +644,7 @@
   <script>
     let allStocks = [];
     let filteredStocks = [];
-    let currentSort = { key: 'inst', dir: 'desc' };
+    let currentSort = { key: 'tier_buy', dir: 'asc' };
     let currentPage = 1;
     const pageSize = 80;
 
@@ -690,8 +697,13 @@
     }
 
     function updatePresetCounts() {
-      document.getElementById('cnt-allBuy').textContent = `${allStocks.filter(s => s.ab).length} 檔`;
-      document.getElementById('cnt-allSell').textContent = `${allStocks.filter(s => s.as).length} 檔`;
+      const todayBuyCnt = allStocks.filter(s => s.ab).length;
+      const only5dBuyCnt = allStocks.filter(s => !s.ab && s.b5 >= 1).length;
+      const todaySellCnt = allStocks.filter(s => s.as).length;
+      const only5dSellCnt = allStocks.filter(s => !s.as && s.s5 >= 1).length;
+
+      document.getElementById('cnt-allBuy').textContent = `當日 ${todayBuyCnt} / 5日 +${only5dBuyCnt} 檔`;
+      document.getElementById('cnt-allSell').textContent = `當日 ${todaySellCnt} / 5日 +${only5dSellCnt} 檔`;
       document.getElementById('cnt-bull').textContent = `${allStocks.filter(checkBull).length} 檔`;
       document.getElementById('cnt-bear').textContent = `${allStocks.filter(checkBear).length} 檔`;
     }
@@ -730,13 +742,13 @@
       setActiveCard(mode);
 
       if (mode === 'allBuy') {
-        document.getElementById('fInstSync').value = 'today_buy';
-        document.getElementById('activeModeLabel').textContent = '目前套用：1. 今日三大法人同買股';
-        currentSort = { key: 'inst', dir: 'desc' };
+        document.getElementById('fInstSync').value = 'today_or_5d_buy';
+        document.getElementById('activeModeLabel').textContent = '目前套用：1. 三大法人同買股（最上當日同買，其次5日內同買）';
+        currentSort = { key: 'tier_buy', dir: 'asc' };
       } else if (mode === 'allSell') {
-        document.getElementById('fInstSync').value = 'today_sell';
-        document.getElementById('activeModeLabel').textContent = '目前套用：2. 今日三大法人同賣股';
-        currentSort = { key: 'inst', dir: 'asc' };
+        document.getElementById('fInstSync').value = 'today_or_5d_sell';
+        document.getElementById('activeModeLabel').textContent = '目前套用：2. 三大法人同賣股（最上當日同賣，其次5日內同賣）';
+        currentSort = { key: 'tier_sell', dir: 'asc' };
       } else if (mode === 'bull') {
         document.getElementById('fEmaPos').value = 'above_all';
         document.getElementById('fPeMin').value = '10';
@@ -763,6 +775,18 @@
       runFilter();
     }
 
+    function onInstSyncDropdownChange() {
+      const val = document.getElementById('fInstSync').value;
+      if (val === 'today_or_5d_buy') {
+        currentSort = { key: 'tier_buy', dir: 'asc' };
+      } else if (val === 'today_or_5d_sell') {
+        currentSort = { key: 'tier_sell', dir: 'asc' };
+      } else if (currentSort.key === 'tier_buy' || currentSort.key === 'tier_sell') {
+        currentSort = { key: 'inst', dir: val === 'today_sell' ? 'asc' : 'desc' };
+      }
+      onCustomFilterChange();
+    }
+
     function onCustomFilterChange() {
       setActiveCard(null);
       document.getElementById('activeModeLabel').textContent = '目前套用：自訂條件組合';
@@ -774,6 +798,7 @@
       setActiveCard(null);
       document.getElementById('searchInput').value = '';
       document.getElementById('activeModeLabel').textContent = '目前套用：顯示全部純個股';
+      currentSort = { key: 'inst', dir: 'desc' };
       runFilter();
     }
 
@@ -818,6 +843,8 @@
         if (el.type === 'checkbox') el.checked = Boolean(st[k]);
         else el.value = st[k];
       });
+      if (st.fInstSync === 'today_or_5d_buy') currentSort = { key: 'tier_buy', dir: 'asc' };
+      else if (st.fInstSync === 'today_or_5d_sell') currentSort = { key: 'tier_sell', dir: 'asc' };
       setActiveCard(null);
       document.getElementById('activeModeLabel').textContent = `目前套用：自訂${slot}`;
       runFilter();
@@ -898,6 +925,8 @@
         }
 
         // 6. 三大法人籌碼
+        if (st.fInstSync === 'today_or_5d_buy' && !(s.ab || s.b5 >= 1)) return false;
+        if (st.fInstSync === 'today_or_5d_sell' && !(s.as || s.s5 >= 1)) return false;
         if (st.fInstSync === 'today_buy' && !s.ab) return false;
         if (st.fInstSync === 'today_sell' && !s.as) return false;
         if (b5Min !== null && b5Min > 0 && s.b5 < b5Min) return false;
@@ -956,10 +985,40 @@
       const activeIcon = document.getElementById(`sort-${currentSort.key}`);
       if (activeIcon) activeIcon.textContent = currentSort.dir === 'asc' ? '▲' : '▼';
 
-      // 排序
+      // 排序邏輯（含「當日優先、5日內其次」兩段式排序）
       const { key, dir } = currentSort;
       const mul = dir === 'asc' ? 1 : -1;
       displayList = [...displayList].sort((a, b) => {
+        if (key === 'tier_buy') {
+          const tierA = a.ab ? 0 : 1;
+          const tierB = b.ab ? 0 : 1;
+          if (tierA !== tierB) return tierA - tierB;
+          if (tierA === 0) {
+            // 第一層（當日同買）：依今日法人合計買超張數由多到少
+            if (b.inst !== a.inst) return b.inst - a.inst;
+            return b.b5 - a.b5;
+          } else {
+            // 第二層（近5日內曾同買）：依5日同買天數由多到少，再依今日法人合計買超張數
+            if (b.b5 !== a.b5) return b.b5 - a.b5;
+            return b.inst - a.inst;
+          }
+        }
+
+        if (key === 'tier_sell') {
+          const tierA = a.as ? 0 : 1;
+          const tierB = b.as ? 0 : 1;
+          if (tierA !== tierB) return tierA - tierB;
+          if (tierA === 0) {
+            // 第一層（當日同賣）：依今日法人合計賣超張數由多到少（負越多越前面）
+            if (a.inst !== b.inst) return a.inst - b.inst;
+            return b.s5 - a.s5;
+          } else {
+            // 第二層（近5日內曾同賣）：依5日同賣天數由多到少，再依今日法人合計賣超張數
+            if (b.s5 !== a.s5) return b.s5 - a.s5;
+            return a.inst - b.inst;
+          }
+        }
+
         const va = a[key];
         const vb = b[key];
         if (va === null && vb === null) return 0;
@@ -999,10 +1058,19 @@
           }
         }
 
-        // 5日同買賣
-        let sync5Html = `<span class="text-muted">買${s.b5} / 賣${s.s5}</span>`;
-        if (s.b5 >= 2) sync5Html = `<span class="tag tag-buy">5日同買 ${s.b5}天</span>`;
-        else if (s.s5 >= 2) sync5Html = `<span class="tag tag-sell">5日同賣 ${s.s5}天</span>`;
+        // 同步籌碼狀態（清楚區分「當日同買/賣」與「5日內同買/賣」）
+        let sync5Html = '<span class="text-muted">-</span>';
+        if (s.ab) {
+          sync5Html = `<span class="tag tag-buy">當日同買</span> <span class="text-muted" style="font-size:0.75rem;">(5日${s.b5}天)</span>`;
+        } else if (s.as) {
+          sync5Html = `<span class="tag tag-sell">當日同賣</span> <span class="text-muted" style="font-size:0.75rem;">(5日${s.s5}天)</span>`;
+        } else if (s.b5 >= 1 && s.s5 >= 1) {
+          sync5Html = `<span class="tag tag-5d-buy">5日買${s.b5}</span> <span class="tag tag-5d-sell">賣${s.s5}</span>`;
+        } else if (s.b5 >= 1) {
+          sync5Html = `<span class="tag tag-5d-buy">5日內同買 ${s.b5}天</span>`;
+        } else if (s.s5 >= 1) {
+          sync5Html = `<span class="tag tag-5d-sell">5日內同賣 ${s.s5}天</span>`;
+        }
 
         const macdText = s.dif !== null && s.osc !== null
           ? `${s.dif.toFixed(2)} / <span class="${s.osc >= 0 ? 'text-up' : 'text-down'}">${s.osc.toFixed(2)}</span>`
@@ -1066,10 +1134,10 @@
         alert('目前沒有可匯出的資料。');
         return;
       }
-      const headers = ['代號', '名稱', '市場', '收盤價', '漲跌幅(%)', '成交張數', '量比', '本益比', '外資(張)', '投信(張)', '自營(張)', '法人合計(張)', '5日同買天數', '5日同賣天數', 'EMA50', 'EMA120', 'EMA240', 'DIF', 'MACD', 'OSC', 'K9', 'D9'];
+      const headers = ['代號', '名稱', '市場', '收盤價', '漲跌幅(%)', '成交張數', '量比', '本益比', '外資(張)', '投信(張)', '自營(張)', '法人合計(張)', '當日同買', '當日同賣', '5日同買天數', '5日同賣天數', 'EMA50', 'EMA120', 'EMA240', 'DIF', 'MACD', 'OSC', 'K9', 'D9'];
       const rows = filteredStocks.map(s => [
         s.c, s.n, s.m, s.p, s.chg, s.v, s.vr ?? '', s.pe ?? 'N/A',
-        s.f, s.t, s.d, s.inst, s.b5, s.s5,
+        s.f, s.t, s.d, s.inst, s.ab ? '是' : '否', s.as ? '是' : '否', s.b5, s.s5,
         s.e50 ?? '', s.e120 ?? '', s.e240 ?? '',
         s.dif ?? '', s.macd ?? '', s.osc ?? '', s.k ?? '', s.d_kd ?? ''
       ]);
