@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>台股全市場自動選股系統</title>
+  <title>台股自動選股系統</title>
   <style>
     :root {
       --bg: #0f172a;
@@ -332,6 +332,22 @@
     }
     tbody tr:hover { background: rgba(255, 255, 255, 0.04); }
 
+    /* 分層分隔橫幅 */
+    tr.tier-divider td {
+      text-align: left !important;
+      background: rgba(30, 41, 59, 0.95);
+      border-top: 2px solid #475569;
+      border-bottom: 1px solid #475569;
+      color: #fcd34d;
+      font-size: 0.82rem;
+      font-weight: 700;
+      padding: 8px 14px;
+      letter-spacing: 0.3px;
+    }
+    tr.tier-divider.sell td {
+      color: #93c5fd;
+    }
+
     .text-up { color: var(--up); font-weight: 600; }
     .text-down { color: var(--down); font-weight: 600; }
     .text-muted { color: var(--text-muted); }
@@ -387,7 +403,7 @@
   <div class="container">
     <header>
       <div class="title-group">
-        <h1>台股全市場個股自動選股系統</h1>
+        <h1>台股全市場純個股自動選股系統</h1>
         <p>上市＋上櫃純個股｜每日自動更新，遇假日自動保留週五資料</p>
       </div>
       <div class="meta-badges">
@@ -405,7 +421,7 @@
             <span>1. 三大法人同買股</span>
             <span class="preset-count" id="cnt-allBuy">-</span>
           </div>
-          <div class="preset-desc">最上方優先顯示<strong>當日</strong>三法人同買，其次依序顯示<strong>近 5 日內曾同買</strong>之個股。</div>
+          <div class="preset-desc">最上方優先顯示<strong>當日</strong>三法人同買，其次顯示<strong>近 5 日內曾同買</strong>（已排除今日轉同賣股）。</div>
         </div>
       </button>
 
@@ -415,7 +431,7 @@
             <span>2. 三大法人同賣股</span>
             <span class="preset-count" id="cnt-allSell">-</span>
           </div>
-          <div class="preset-desc">最上方優先顯示<strong>當日</strong>三法人同賣，其次依序顯示<strong>近 5 日內曾同賣</strong>之個股。</div>
+          <div class="preset-desc">最上方優先顯示<strong>當日</strong>三法人同賣，其次顯示<strong>近 5 日內曾同賣</strong>（已排除今日轉同買股）。</div>
         </div>
       </button>
 
@@ -425,7 +441,7 @@
             <span>3. 多頭趨勢精選</span>
             <span class="preset-count" id="cnt-bull">-</span>
           </div>
-          <div class="preset-desc">    </div>
+          <div class="preset-desc"></div>
         </div>
       </button>
 
@@ -435,7 +451,7 @@
             <span>4. 空頭趨勢精選</span>
             <span class="preset-count" id="cnt-bear">-</span>
           </div>
-          <div class="preset-desc">    </div>
+          <div class="preset-desc"></div>
         </div>
       </button>
     </section>
@@ -528,8 +544,8 @@
               <label>三大法人同步買賣超範圍</label>
               <select id="fInstSync" onchange="onInstSyncDropdownChange()">
                 <option value="any">不限是否同步</option>
-                <option value="today_or_5d_buy">當日同買優先 ＋ 5日內曾同買（預設同買排序）</option>
-                <option value="today_or_5d_sell">當日同賣優先 ＋ 5日內曾同賣（預設同賣排序）</option>
+                <option value="today_or_5d_buy">當日同買優先 ＋ 5日內曾同買（排除今日轉同賣）</option>
+                <option value="today_or_5d_sell">當日同賣優先 ＋ 5日內曾同賣（排除今日轉同買）</option>
                 <option value="today_buy">僅限今日三大法人同步買超（外資/投信/自營皆買）</option>
                 <option value="today_sell">僅限今日三大法人同步賣超（外資/投信/自營皆賣）</option>
               </select>
@@ -603,7 +619,7 @@
         <button class="btn btn-primary" onclick="exportCSV()">匯出篩選結果 (CSV)</button>
       </div>
       <div class="result-stats">
-        符合條件共 <strong id="filteredCount">0</strong> 檔純個股（點擊欄位標題可切換排序）
+        符合條件共 <strong id="filteredCount">0</strong> 檔純個股（點擊欄位標題可排序）
       </div>
     </div>
 
@@ -698,9 +714,9 @@
 
     function updatePresetCounts() {
       const todayBuyCnt = allStocks.filter(s => s.ab).length;
-      const only5dBuyCnt = allStocks.filter(s => !s.ab && s.b5 >= 1).length;
+      const only5dBuyCnt = allStocks.filter(s => !s.ab && s.b5 >= 1 && !s.as).length;
       const todaySellCnt = allStocks.filter(s => s.as).length;
-      const only5dSellCnt = allStocks.filter(s => !s.as && s.s5 >= 1).length;
+      const only5dSellCnt = allStocks.filter(s => !s.as && s.s5 >= 1 && !s.ab).length;
 
       document.getElementById('cnt-allBuy').textContent = `當日 ${todayBuyCnt} / 5日 +${only5dBuyCnt} 檔`;
       document.getElementById('cnt-allSell').textContent = `當日 ${todaySellCnt} / 5日 +${only5dSellCnt} 檔`;
@@ -743,11 +759,11 @@
 
       if (mode === 'allBuy') {
         document.getElementById('fInstSync').value = 'today_or_5d_buy';
-        document.getElementById('activeModeLabel').textContent = '目前套用：1. 三大法人同買股（最上當日同買，其次5日內同買）';
+        document.getElementById('activeModeLabel').textContent = '目前套用：1. 三大法人同買股（當日同買在最上，其次5日內同買）';
         currentSort = { key: 'tier_buy', dir: 'asc' };
       } else if (mode === 'allSell') {
         document.getElementById('fInstSync').value = 'today_or_5d_sell';
-        document.getElementById('activeModeLabel').textContent = '目前套用：2. 三大法人同賣股（最上當日同賣，其次5日內同賣）';
+        document.getElementById('activeModeLabel').textContent = '目前套用：2. 三大法人同賣股（當日同賣在最上，其次5日內同賣）';
         currentSort = { key: 'tier_sell', dir: 'asc' };
       } else if (mode === 'bull') {
         document.getElementById('fEmaPos').value = 'above_all';
@@ -924,11 +940,17 @@
           if (s.bbl === null || !(s.p < s.bbl)) return false;
         }
 
-        // 6. 三大法人籌碼
-        if (st.fInstSync === 'today_or_5d_buy' && !(s.ab || s.b5 >= 1)) return false;
-        if (st.fInstSync === 'today_or_5d_sell' && !(s.as || s.s5 >= 1)) return false;
-        if (st.fInstSync === 'today_buy' && !s.ab) return false;
-        if (st.fInstSync === 'today_sell' && !s.as) return false;
+        // 6. 三大法人籌碼（方向衝突自動排除）
+        if (st.fInstSync === 'today_or_5d_buy') {
+          if (!(s.ab || (s.b5 >= 1 && !s.as))) return false;
+        } else if (st.fInstSync === 'today_or_5d_sell') {
+          if (!(s.as || (s.s5 >= 1 && !s.ab))) return false;
+        } else if (st.fInstSync === 'today_buy') {
+          if (!s.ab) return false;
+        } else if (st.fInstSync === 'today_sell') {
+          if (!s.as) return false;
+        }
+
         if (b5Min !== null && b5Min > 0 && s.b5 < b5Min) return false;
         if (s5Min !== null && s5Min > 0 && s.s5 < s5Min) return false;
         if (foreignMin !== null && s.f < foreignMin) return false;
@@ -969,8 +991,24 @@
       return `<span>0</span>`;
     }
 
+    function compareByField(a, b, key, dir) {
+      const mul = dir === 'asc' ? 1 : -1;
+      const va = a[key];
+      const vb = b[key];
+      if (va === null && vb === null) return 0;
+      if (va === null) return 1;
+      if (vb === null) return -1;
+      if (typeof va === 'string') return va.localeCompare(vb) * mul;
+      return (va - vb) * mul;
+    }
+
     function renderTable(resetPage) {
       if (resetPage) currentPage = 1;
+
+      const instSyncMode = document.getElementById('fInstSync').value;
+      const tierMode =
+        instSyncMode === 'today_or_5d_buy' ? 'buy' :
+        instSyncMode === 'today_or_5d_sell' ? 'sell' : null;
 
       const kw = document.getElementById('searchInput').value.trim().toLowerCase();
       let displayList = filteredStocks;
@@ -985,47 +1023,42 @@
       const activeIcon = document.getElementById(`sort-${currentSort.key}`);
       if (activeIcon) activeIcon.textContent = currentSort.dir === 'asc' ? '▲' : '▼';
 
-      // 排序邏輯（含「當日優先、5日內其次」兩段式排序）
+      // 排序邏輯：若為分層模式，永遠將「當日同買/賣」鎖在第一層、「5日內同買/賣」鎖在第二層
       const { key, dir } = currentSort;
-      const mul = dir === 'asc' ? 1 : -1;
       displayList = [...displayList].sort((a, b) => {
-        if (key === 'tier_buy') {
+        if (tierMode === 'buy') {
           const tierA = a.ab ? 0 : 1;
           const tierB = b.ab ? 0 : 1;
           if (tierA !== tierB) return tierA - tierB;
-          if (tierA === 0) {
-            // 第一層（當日同買）：依今日法人合計買超張數由多到少
-            if (b.inst !== a.inst) return b.inst - a.inst;
-            return b.b5 - a.b5;
-          } else {
-            // 第二層（近5日內曾同買）：依5日同買天數由多到少，再依今日法人合計買超張數
-            if (b.b5 !== a.b5) return b.b5 - a.b5;
-            return b.inst - a.inst;
+          if (key === 'tier_buy') {
+            if (tierA === 0) {
+              if (b.inst !== a.inst) return b.inst - a.inst;
+              return b.b5 - a.b5;
+            } else {
+              if (b.b5 !== a.b5) return b.b5 - a.b5;
+              return b.inst - a.inst;
+            }
           }
+          return compareByField(a, b, key, dir);
         }
 
-        if (key === 'tier_sell') {
+        if (tierMode === 'sell') {
           const tierA = a.as ? 0 : 1;
           const tierB = b.as ? 0 : 1;
           if (tierA !== tierB) return tierA - tierB;
-          if (tierA === 0) {
-            // 第一層（當日同賣）：依今日法人合計賣超張數由多到少（負越多越前面）
-            if (a.inst !== b.inst) return a.inst - b.inst;
-            return b.s5 - a.s5;
-          } else {
-            // 第二層（近5日內曾同賣）：依5日同賣天數由多到少，再依今日法人合計賣超張數
-            if (b.s5 !== a.s5) return b.s5 - a.s5;
-            return a.inst - b.inst;
+          if (key === 'tier_sell') {
+            if (tierA === 0) {
+              if (a.inst !== b.inst) return a.inst - b.inst;
+              return b.s5 - a.s5;
+            } else {
+              if (b.s5 !== a.s5) return b.s5 - a.s5;
+              return a.inst - b.inst;
+            }
           }
+          return compareByField(a, b, key, dir);
         }
 
-        const va = a[key];
-        const vb = b[key];
-        if (va === null && vb === null) return 0;
-        if (va === null) return 1;
-        if (vb === null) return -1;
-        if (typeof va === 'string') return va.localeCompare(vb) * mul;
-        return (va - vb) * mul;
+        return compareByField(a, b, key, dir);
       });
 
       document.getElementById('filteredCount').textContent = displayList.length;
@@ -1042,7 +1075,36 @@
       const start = (currentPage - 1) * pageSize;
       const slice = displayList.slice(start, start + pageSize);
 
-      tbody.innerHTML = slice.map(s => {
+      let prevTier = start > 0
+        ? (tierMode === 'buy' ? (displayList[start - 1].ab ? 0 : 1) : tierMode === 'sell' ? (displayList[start - 1].as ? 0 : 1) : null)
+        : null;
+
+      const rowsHtml = [];
+
+      slice.forEach((s, idx) => {
+        // 插入分層提示橫幅，清楚區分「當日同買/賣」與「5日內曾同買/賣」
+        if (tierMode === 'buy') {
+          const curTier = s.ab ? 0 : 1;
+          if (curTier === 1 && (prevTier === 0 || (start === 0 && idx === 0))) {
+            rowsHtml.push(`
+              <tr class="tier-divider">
+                <td colspan="16">▼ 以下為「今日非三法人同買，但近 5 個交易日內曾出現同買」之個股（依 5 日同買天數排序）</td>
+              </tr>
+            `);
+          }
+          prevTier = curTier;
+        } else if (tierMode === 'sell') {
+          const curTier = s.as ? 0 : 1;
+          if (curTier === 1 && (prevTier === 0 || (start === 0 && idx === 0))) {
+            rowsHtml.push(`
+              <tr class="tier-divider sell">
+                <td colspan="16">▼ 以下為「今日非三法人同賣，但近 5 個交易日內曾出現同賣」之個股（依 5 日同賣天數排序）</td>
+              </tr>
+            `);
+          }
+          prevTier = curTier;
+        }
+
         const chgClass = s.chg > 0 ? 'text-up' : s.chg < 0 ? 'text-down' : '';
         const chgText = s.chg > 0 ? `+${s.chg.toFixed(2)}%` : `${s.chg.toFixed(2)}%`;
         const peText = s.pe === null ? '<span class="text-muted">N/A(虧損)</span>' : s.pe.toFixed(1);
@@ -1058,12 +1120,16 @@
           }
         }
 
-        // 同步籌碼狀態（清楚區分「當日同買/賣」與「5日內同買/賣」）
+        // 同步籌碼狀態標籤
         let sync5Html = '<span class="text-muted">-</span>';
         if (s.ab) {
           sync5Html = `<span class="tag tag-buy">當日同買</span> <span class="text-muted" style="font-size:0.75rem;">(5日${s.b5}天)</span>`;
         } else if (s.as) {
           sync5Html = `<span class="tag tag-sell">當日同賣</span> <span class="text-muted" style="font-size:0.75rem;">(5日${s.s5}天)</span>`;
+        } else if (tierMode === 'buy') {
+          sync5Html = `<span class="tag tag-5d-buy">5日內同買 ${s.b5}天</span>`;
+        } else if (tierMode === 'sell') {
+          sync5Html = `<span class="tag tag-5d-sell">5日內同賣 ${s.s5}天</span>`;
         } else if (s.b5 >= 1 && s.s5 >= 1) {
           sync5Html = `<span class="tag tag-5d-buy">5日買${s.b5}</span> <span class="tag tag-5d-sell">賣${s.s5}</span>`;
         } else if (s.b5 >= 1) {
@@ -1083,7 +1149,7 @@
         const tvSymbol = s.m === '上市' ? `TWSE%3A${s.c}` : `TPEX%3A${s.c}`;
         const yahooSuffix = s.m === '上市' ? 'TW' : 'TWO';
 
-        return `
+        rowsHtml.push(`
           <tr>
             <td><strong>${s.c}</strong> ${s.n}</td>
             <td><span class="tag tag-mkt">${s.m}</span></td>
@@ -1107,8 +1173,10 @@
               </div>
             </td>
           </tr>
-        `;
-      }).join('');
+        `);
+      });
+
+      tbody.innerHTML = rowsHtml.join('');
 
       // 分頁控制
       const pBar = document.getElementById('paginationBar');
