@@ -383,11 +383,11 @@
     <header>
       <div class="title-group">
         <h1>台股全市場純個股自動選股系統</h1>
-        <p>上市＋上櫃純個股（已徹底排除 00 開頭 ETF）｜每日 17:45 自動更新，遇假日自動保留週五資料</p>
+        <p>上市＋上櫃個股｜每日 17:45 自動更新，遇假日自動保留週五資料</p>
       </div>
       <div class="meta-badges">
         <div class="badge">資料基準日：<strong id="metaDate">讀取中...</strong></div>
-        <div class="badge">純個股總數：<strong id="metaTotal">-</strong> 檔</div>
+        <div class="badge">個股總數：<strong id="metaTotal">-</strong> 檔</div>
         <div class="badge">近 5 日統計：<strong id="meta5Dates">-</strong></div>
       </div>
     </header>
@@ -457,7 +457,7 @@
           <div class="filter-group-title">一、 均線與趨勢結構 (EMA)</div>
           <div class="group-grid">
             <div class="field full">
-              <label>收盤價與 EMA 50 / 120 / 240 位置</label>
+              <label>收盤價與均線位置</label>
               <select id="fEmaPos" onchange="onCustomFilterChange()">
                 <option value="any">不限均線位置</option>
                 <option value="above_all">收盤價 &gt; EMA 50 且 120 且 240（多頭站穩）</option>
