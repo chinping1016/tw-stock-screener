@@ -403,8 +403,8 @@
   <div class="container">
     <header>
       <div class="title-group">
-        <h1>台股全市場純個股自動選股系統</h1>
-        <p>上市＋上櫃純個股｜每日自動更新，遇假日自動保留週五資料</p>
+        <h1>台股自動選股系統</h1>
+        <p>上市＋上櫃個股｜每日自動更新，遇假日自動保留週五資料</p>
       </div>
       <div class="meta-badges">
         <div class="badge">資料基準日：<strong id="metaDate">讀取中...</strong></div>
@@ -478,21 +478,21 @@
           <div class="filter-group-title">一、 均線與趨勢結構 (EMA)</div>
           <div class="group-grid">
             <div class="field full">
-              <label>收盤價與 EMA 50 / 120 / 240 位置</label>
+              <label>收盤價位置</label>
               <select id="fEmaPos" onchange="onCustomFilterChange()">
                 <option value="any">不限均線位置</option>
-                <option value="above_all">收盤價 &gt; EMA 50 且 120 且 240（多頭站穩）</option>
-                <option value="below_all">收盤價 &lt; EMA 50 且 120 且 240（空頭跌破）</option>
-                <option value="above_50">收盤價 &gt; EMA 50</option>
-                <option value="above_240">收盤價 &gt; EMA 240（站上年線）</option>
+                <option value="above_all">收盤價 &gt; （多頭站穩）</option>
+                <option value="below_all">收盤價 &lt; （空頭跌破）</option>
+                <option value="above_50">收盤價 &gt; </option>
+                <option value="above_240">收盤價 &gt; 站上年線）</option>
               </select>
             </div>
             <div class="field full">
               <label>均線多空排列結構</label>
               <select id="fEmaAlign" onchange="onCustomFilterChange()">
                 <option value="any">不限均線排列</option>
-                <option value="bull_align">多頭排列（EMA 50 &gt; EMA 120 &gt; EMA 240）</option>
-                <option value="bear_align">空頭排列（EMA 50 &lt; EMA 120 &lt; EMA 240）</option>
+                <option value="bull_align">多頭排列</option>
+                <option value="bear_align">空頭排列</option>
               </select>
             </div>
           </div>
